@@ -1,0 +1,3 @@
+BUS1100 · Assignment 1 · Stock reconciliation (fictional brief)
+Submit a single XLSX workbook containing the reconciled inventory.
+Upload by 7 December 2026 at 12:00 noon Malaysia time (UTC+8).
