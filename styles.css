@@ -323,3 +323,28 @@ body {
   .masthead { padding: 10px 12px; }
   .tagline { display: none; }
 }
+
+.pane-divider { display: none; }
+
+@media (min-width: 901px) {
+  .desk {
+    grid-template-columns: var(--library-width, 21%) 8px var(--reader-width, 41%) 8px minmax(0, 1fr);
+    gap: 0;
+    padding-inline: 0;
+  }
+  .pane-divider {
+    display: block;
+    position: relative;
+    cursor: col-resize;
+    touch-action: none;
+    background: var(--bg);
+    user-select: none;
+  }
+  .pane-divider::after {
+    content: "";
+    position: absolute;
+    inset: 0 3px;
+    background: var(--border);
+  }
+  .pane-divider:hover::after, .pane-divider:focus-visible::after { background: var(--accent); }
+}

@@ -200,6 +200,10 @@
 
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
 
+    var dividers = document.querySelectorAll(".pane-divider");
+    dividers[0].setAttribute("aria-label", lang === "zh" ? "调整资料库宽度" : "Resize library");
+    dividers[1].setAttribute("aria-label", lang === "zh" ? "调整阅读区宽度" : "Resize reader");
+
     // Header + headings
     document.getElementById("brand").textContent = "Margin";
     document.getElementById("tagline").textContent =
