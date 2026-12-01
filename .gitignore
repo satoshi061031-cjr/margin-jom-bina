@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.app/
+AgentData/
+.env
+.env.*
+!.env.example
+node_modules/
