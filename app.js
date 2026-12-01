@@ -1,9 +1,13 @@
-/* Margin assignment workspace (static, no dependencies).
+/* Margin assignment desk (static, no dependencies).
  * State persisted in localStorage:
  *   margin.lang                    -> "en" | "zh"
  *   margin.selection               -> courseId + "-" + assignmentId, e.g. "des2100-a1"
  *   margin.progress.<courseId>.<assignmentId> -> JSON object of checked checklist item ids
+ *   margin.reader.<courseId>.<assignmentId>   -> sourceId currently open in the reader pane
  * Teammates: selectionId format is "<courseId>-<assignmentId>" (see data.js header).
+ * Panes: #library-pane (courses + source list), #reader-pane (document with
+ * numbered lines), #assistant-pane (checklist, rubric, clarifications).
+ * Splitters and API chat are reserved for a later feature commit.
  */
 (function () {
   "use strict";
@@ -11,11 +15,13 @@
   var LANG_KEY = "margin.lang";
   var SELECT_KEY = "margin.selection";
   var PROGRESS_PREFIX = "margin.progress.";
+  var READER_PREFIX = "margin.reader.";
 
   var state = {
     lang: "en",
     courseId: null,
-    assignmentId: null
+    assignmentId: null,
+    readerSourceId: null
   };
 
   function safeGet(key) {
@@ -48,6 +54,24 @@
       delete progress[itemId];
     }
     safeSet(progressKey(courseId, assignmentId), JSON.stringify(progress));
+  }
+
+  function readerKey(courseId, assignmentId) {
+    return READER_PREFIX + courseId + "." + assignmentId;
+  }
+
+  function getReaderSource(courseId, assignmentId) {
+    var sourceId = safeGet(readerKey(courseId, assignmentId));
+    var sources = window.MARGIN_DATA.sources.filter(function (source) {
+      return source.courseId === courseId && source.assignmentId === assignmentId;
+    });
+    var saved = sources.find(function (source) { return source.sourceId === sourceId; });
+    var first = saved || sources[0];
+    return first ? first.sourceId : null;
+  }
+
+  function setReaderSource(courseId, assignmentId, sourceId) {
+    safeSet(readerKey(courseId, assignmentId), sourceId);
   }
 
   // ---------- helpers ----------
@@ -123,7 +147,15 @@
     state.courseId = courseId;
     state.assignmentId = assignmentId;
     safeSet(SELECT_KEY, courseId + "-" + assignmentId);
+    // Restore the reader document last open for this assignment, if any.
+    state.readerSourceId = getReaderSource(courseId, assignmentId);
     render();
+  }
+
+  function assignmentSources() {
+    return window.MARGIN_DATA.sources.filter(function (s) {
+      return s.courseId === state.courseId && s.assignmentId === state.assignmentId;
+    });
   }
 
   function evidenceButton(evidence) {
@@ -135,16 +167,24 @@
     return btn;
   }
 
+  // Jump to a cited line: select the document in the reader, highlight the
+  // cited line and scroll it into view inside #reader-pane.
   function openEvidence(sourceId, line) {
-    var details = document.querySelector('details.source[data-source-id="' + sourceId + '"]');
-    if (!details) return;
-    details.open = true;
-    details.scrollIntoView({ behavior: "smooth", block: "center" });
-    var target = details.querySelector('.source-line[data-line="' + line + '"]');
-    if (!target) return;
-    var previous = details.querySelector(".source-line.highlighted");
+    if (!findSource(sourceId)) return;
+    state.readerSourceId = sourceId;
+    setReaderSource(state.courseId, state.assignmentId, sourceId);
+    renderLibrary();
+    renderReader(line);
+  }
+
+  function highlightLine(line) {
+    var reader = document.getElementById("reader");
+    var previous = reader.querySelector(".source-line.highlighted");
     if (previous) previous.classList.remove("highlighted");
+    var target = reader.querySelector('.source-line[data-line="' + line + '"]');
+    if (!target) return;
     target.classList.add("highlighted");
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function render() {
@@ -291,37 +331,71 @@
     missing.innerHTML = "";
     missing.appendChild(el("p", null, t(assignment.notStated)));
 
-    // Sources
+    renderLibrary();
+    renderReader();
+  }
+
+  function kindLabel(kind) {
+    var labels = {
+      spec: state.lang === "zh" ? "作业说明" : "Brief",
+      rubric: state.lang === "zh" ? "评分表" : "Rubric",
+      discussion: state.lang === "zh" ? "讨论" : "Discussion"
+    };
+    return labels[kind] || kind;
+  }
+
+  // Library pane: course/assignment chips plus the source documents of the
+  // selected assignment. Clicking a document opens it in the reader pane.
+  function renderLibrary() {
+    var sel = currentSelection();
+    if (!sel) return;
+
     document.getElementById("sources-title").textContent =
-      lang === "zh" ? "原始资料" : "Source documents";
+      state.lang === "zh" ? "原始资料" : "Source documents";
     var sourcesWrap = document.getElementById("sources");
     sourcesWrap.innerHTML = "";
-    var sources = window.MARGIN_DATA.sources.filter(function (s) {
-      return s.courseId === course.courseId && s.assignmentId === assignment.assignmentId;
-    });
-    var kindLabels = {
-      spec: lang === "zh" ? "作业说明" : "Brief",
-      rubric: lang === "zh" ? "评分表" : "Rubric",
-      discussion: lang === "zh" ? "讨论" : "Discussion"
-    };
+    var sources = assignmentSources();
     sources.forEach(function (source) {
-      var details = el("details", "source");
-      details.setAttribute("data-source-id", source.sourceId);
-      var summary = el("summary");
-      summary.appendChild(document.createTextNode(t(source.title)));
-      summary.appendChild(el("span", "kind", kindLabels[source.kind] || source.kind));
-      details.appendChild(summary);
-      var body = el("div", "source-body");
-      source.lines.forEach(function (line, index) {
-        var row = el("div", "source-line");
-        row.setAttribute("data-line", index + 1);
-        row.appendChild(el("span", "ln", String(index + 1)));
-        row.appendChild(el("span", null, line));
-        body.appendChild(row);
+      var item = el("button", "source-item" +
+        (source.sourceId === state.readerSourceId ? " active" : ""));
+      item.setAttribute("data-source-id", source.sourceId);
+      item.setAttribute("aria-pressed", String(source.sourceId === state.readerSourceId));
+      item.appendChild(el("span", "source-item-title", t(source.title)));
+      item.appendChild(el("span", "kind", kindLabel(source.kind)));
+      item.addEventListener("click", function () {
+        state.readerSourceId = source.sourceId;
+        setReaderSource(state.courseId, state.assignmentId, source.sourceId);
+        renderLibrary();
+        renderReader();
       });
-      details.appendChild(body);
-      sourcesWrap.appendChild(details);
+      sourcesWrap.appendChild(item);
     });
+  }
+
+  // Reader pane: the selected document with 1-based numbered lines.
+  function renderReader(citedLine) {
+    var reader = document.getElementById("reader");
+    reader.innerHTML = "";
+    var source = state.readerSourceId ? findSource(state.readerSourceId) : null;
+    if (!source) {
+      reader.appendChild(el("p", "hint reader-empty", state.lang === "zh"
+        ? "此作业暂无资料。" : "This assignment has no sources yet."));
+      return;
+    }
+    var head = el("div", "reader-head");
+    head.appendChild(el("span", "reader-title", t(source.title)));
+    head.appendChild(el("span", "kind", kindLabel(source.kind)));
+    reader.appendChild(head);
+    var body = el("div", "source-body");
+    source.lines.forEach(function (line, index) {
+      var row = el("div", "source-line");
+      row.setAttribute("data-line", index + 1);
+      row.appendChild(el("span", "ln", String(index + 1)));
+      row.appendChild(el("span", null, line));
+      body.appendChild(row);
+    });
+    reader.appendChild(body);
+    if (citedLine) highlightLine(citedLine);
   }
 
   // ---------- init ----------
@@ -338,6 +412,7 @@
     var parts = sel.split("-");
     state.assignmentId = parts.pop();
     state.courseId = parts.join("-");
+    state.readerSourceId = getReaderSource(state.courseId, state.assignmentId);
 
     document.getElementById("lang-toggle").addEventListener("click", function () {
       state.lang = state.lang === "en" ? "zh" : "en";
@@ -355,6 +430,9 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { findAssignment, findSource, formatMyt, getProgress, setChecked };
+    module.exports = {
+      findAssignment, findSource, formatMyt, getProgress, setChecked,
+      getReaderSource, setReaderSource
+    };
   }
 })();
