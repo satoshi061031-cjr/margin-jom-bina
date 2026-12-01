@@ -3,65 +3,77 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Margin assignment workspace: what to submit, when it is due, and where the lecturer said it." />
-  <title>Margin · Assignment workspace</title>
+  <meta name="description" content="Margin assignment desk: what to submit, when it is due, and where the lecturer said it." />
+  <title>Margin · Assignment desk</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="masthead">
-      <div class="brand" id="brand">Margin</div>
-      <div class="tagline" id="tagline"></div>
-      <div class="controls">
-        <button id="lang-toggle" type="button" aria-label="Switch language">中文</button>
-      </div>
-    </header>
-
-    <nav class="selector" id="selector" aria-label="Course and assignment selection"></nav>
-
-    <div class="assignment-head">
-      <div class="codes"></div>
-      <h1></h1>
+  <header class="masthead">
+    <div class="brand" id="brand">Margin</div>
+    <div class="tagline" id="tagline"></div>
+    <div class="controls">
+      <button id="lang-toggle" type="button" aria-label="Switch language">中文</button>
     </div>
+  </header>
 
-    <div class="deadline" aria-live="polite"></div>
+  <main class="desk app">
+    <aside class="pane" id="library-pane" aria-label="Library">
+      <nav class="selector" id="selector" aria-label="Course and assignment selection"></nav>
+      <section class="library-docs" aria-labelledby="sources-title">
+        <h2 id="sources-title"></h2>
+        <div id="sources"></div>
+      </section>
+    </aside>
 
-    <div class="progress-line" id="progress-text"></div>
-    <div class="progress-bar"><div></div></div>
+    <div class="pane-divider" role="separator" aria-label="Resize library" aria-orientation="vertical" aria-controls="library-pane" tabindex="0"></div>
+    <article class="pane" id="reader-pane" aria-label="Reader" aria-live="polite">
+      <div id="reader">
+        <p class="hint reader-empty" id="reader-empty"></p>
+      </div>
+    </article>
 
-    <section aria-labelledby="checklist-title">
-      <h2 id="checklist-title"></h2>
-      <p class="hint" id="checklist-hint"></p>
-      <ul class="checklist" id="checklist"></ul>
-    </section>
+    <div class="pane-divider" role="separator" aria-label="Resize reader" aria-orientation="vertical" aria-controls="reader-pane" tabindex="0"></div>
+    <aside class="pane" id="assistant-pane" aria-label="Assignment details">
+      <div class="assignment-head">
+        <div class="codes"></div>
+        <h1></h1>
+      </div>
 
-    <section aria-labelledby="deliverable-title">
-      <h2 id="deliverable-title"></h2>
-      <div class="callout" id="deliverable"></div>
-    </section>
+      <div class="deadline" aria-live="polite"></div>
 
-    <section aria-labelledby="rubric-title">
-      <h2 id="rubric-title"></h2>
-      <div id="rubric"></div>
-    </section>
+      <div class="progress-line" id="progress-text"></div>
+      <div class="progress-bar"><div></div></div>
 
-    <section aria-labelledby="clarify-title">
-      <h2 id="clarify-title"></h2>
-      <div id="clarifications"></div>
-    </section>
+      <section aria-labelledby="checklist-title">
+        <h2 id="checklist-title"></h2>
+        <p class="hint" id="checklist-hint"></p>
+        <ul class="checklist" id="checklist"></ul>
+      </section>
 
-    <section aria-labelledby="missing-title">
-      <h2 id="missing-title"></h2>
-      <div class="callout missing" id="missing"></div>
-    </section>
+      <section aria-labelledby="deliverable-title">
+        <h2 id="deliverable-title"></h2>
+        <div class="callout" id="deliverable"></div>
+      </section>
 
-    <section aria-labelledby="sources-title">
-      <h2 id="sources-title"></h2>
-      <div id="sources"></div>
-    </section>
+      <section aria-labelledby="rubric-title">
+        <h2 id="rubric-title"></h2>
+        <div id="rubric"></div>
+      </section>
+
+      <section aria-labelledby="clarify-title">
+        <h2 id="clarify-title"></h2>
+        <div id="clarifications"></div>
+      </section>
+
+      <section aria-labelledby="missing-title">
+        <h2 id="missing-title"></h2>
+        <div class="callout missing" id="missing"></div>
+      </section>
+    </aside>
   </main>
 
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="pane-sizes.js"></script>
 </body>
 </html>

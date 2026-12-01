@@ -24,7 +24,7 @@ body {
   line-height: 1.55;
 }
 
-.app { max-width: 960px; margin: 0 auto; padding: 16px 16px 64px; }
+
 
 /* Header */
 .masthead {
@@ -202,11 +202,149 @@ details.source > summary .kind { color: var(--text-dim); font-size: 0.8rem; font
   margin: 2px -8px;
 }
 
-@media (max-width: 640px) {
-  .app { padding: 10px 12px 48px; }
-  .assignment-head h1 { font-size: 1.25rem; }
+/* ---------- Desk layout: library | reader | assistant ---------- */
+
+body {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.masthead {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-raised);
+}
+.brand { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.5px; }
+.tagline { color: var(--text-dim); font-size: 0.88rem; flex: 1 1 200px; }
+.controls { display: flex; gap: 8px; }
+
+.desk {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 220px minmax(280px, 1fr) minmax(320px, 420px);
+  min-height: 0;
+}
+
+.pane {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 48px;
+}
+#library-pane { border-right: 1px solid var(--border); background: var(--bg-raised); }
+#reader-pane { border-right: 1px solid var(--border); }
+#assistant-pane { background: var(--bg); }
+
+/* Library pane */
+.library-docs h2 { font-size: 0.95rem; margin: 18px 0 8px; }
+.selector { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
+.selector .chip { padding: 5px 12px; font-size: 0.85rem; }
+
+.source-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+}
+.source-item .source-item-title { display: block; font-weight: 600; }
+.source-item .kind { display: block; color: var(--text-dim); font-size: 0.78rem; margin-top: 2px; }
+.source-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Reader pane */
+#reader-pane { padding: 0; }
+#reader { padding: 14px 18px 48px; }
+.reader-empty { margin-top: 24px; }
+.reader-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.reader-head .reader-title { font-weight: 700; font-size: 1.05rem; }
+.reader-head .kind { color: var(--text-dim); font-size: 0.8rem; }
+.source-body { display: block; }
+.source-line {
+  display: flex;
+  gap: 12px;
+  padding: 3px 0;
+  font-size: 0.92rem;
+}
+.source-line .ln {
+  color: var(--text-dim);
+  flex: none;
+  width: 2.2em;
+  text-align: right;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.source-line.highlighted {
+  background: var(--highlight);
+  border-radius: 6px;
+  padding: 3px 8px;
+  margin: 2px -8px;
+}
+
+/* Assistant pane keeps the existing card styles; tighten spacing */
+#assistant-pane section { margin-bottom: 22px; }
+#assistant-pane section h2 { font-size: 1rem; }
+
+/* ---------- Narrow screens: single column, stacked panes ---------- */
+@media (max-width: 900px) {
+  body { overflow: auto; height: auto; }
+  .desk {
+    display: block;
+  }
+  .pane { overflow: visible; padding: 14px 14px 32px; }
+  #library-pane, #reader-pane { border-right: none; border-bottom: 1px solid var(--border); }
+  #library-pane { padding-bottom: 18px; }
+  #reader-pane { min-height: 220px; padding-bottom: 24px; }
+  .assignment-head h1 { font-size: 1.2rem; }
   .deadline .value { font-size: 1.05rem; }
   .checklist li { flex-wrap: wrap; }
   .evidence-btn { margin-left: 30px; }
-  table.rubric th:nth-child(2), table.rubric td:nth-child(2) { display: none; }
+  table.rubric th, table.rubric td { padding-inline: 5px; }
+}
+
+@media (max-width: 640px) {
+  .pane { padding: 10px 12px 28px; }
+  .masthead { padding: 10px 12px; }
+  .tagline { display: none; }
+}
+
+.pane-divider { display: none; }
+
+@media (min-width: 901px) {
+  .desk {
+    grid-template-columns: var(--library-width, 21%) 8px var(--reader-width, 41%) 8px minmax(0, 1fr);
+    gap: 0;
+    padding-inline: 0;
+  }
+  .pane-divider {
+    display: block;
+    position: relative;
+    cursor: col-resize;
+    touch-action: none;
+    background: var(--bg);
+    user-select: none;
+  }
+  .pane-divider::after {
+    content: "";
+    position: absolute;
+    inset: 0 3px;
+    background: var(--border);
+  }
+  .pane-divider:hover::after, .pane-divider:focus-visible::after { background: var(--accent); }
 }

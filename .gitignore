@@ -7,3 +7,4 @@ AgentData/
 .env.*
 !.env.example
 node_modules/
+/macos/build/
