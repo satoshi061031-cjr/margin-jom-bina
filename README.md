@@ -13,8 +13,19 @@ The student brings together an assignment brief, marking rubric and staff clarif
 The demo video and consented user evidence will be added after the student trial. [Event details](https://hackathon.ilmu.ai/competitions/2)
 
 
+## Open the competition desktop app
+
+On macOS 13 or later with the Xcode Command Line Tools installed, run the following from this checkout.
+
+```sh
+bash macos/build.sh
+open macos/build/Margin.app
+```
+
+The left pane selects a course and its documents. The middle pane shows the original lines. In the right pane, choose **Source** beside a checklist item or rubric criterion to reveal the supporting line. Drag either divider to resize the desk. The current integration uses the fictional course texts. PDF and web reading, API chat and linked notes are part of the [four team workstreams](TEAM.md).
+
 ## Run the assignment workspace
 
 Open the [issue #1 preview](https://margin-jom-bina-a1.ipbgp-llc-6836.chatgpt.site), or run `python3 -m http.server 8000 --bind 127.0.0.1` from this checkout and open `http://127.0.0.1:8000/`. The sample workspace runs without an account, API key or build step. Run `node test.js` to verify the example sources, deadlines and course-scoped progress.
 
-The active `<main class="app">` exposes `data-course-id` and `data-assignment-id` for the import, chat and reader components. Course IDs are `des2100` and `bus1100`; both assignments use `a1`. Source IDs and 1-based line numbers are defined in `data.js`. Selection, language and checklist progress persist in the same browser and site origin.
+The active `main.app` exposes `data-course-id` and `data-assignment-id` for the import, chat and reader components. Course IDs are `des2100` and `bus1100`; both assignments use `a1`. Source IDs and 1-based line numbers are defined in `data.js`. Selection, language and checklist progress persist in the same browser and site origin.
